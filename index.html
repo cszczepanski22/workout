@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tactical Calisthenics Tracker</title>
+
+<style>
+    :root {
+        --primary: #4a5d4e;
+        --primary-dark: #37463a;
+        --bg: #f4f6f4;
+        --card-bg: #ffffff;
+        --text: #2d3732;
+        --border: #dbdfdb;
+        --accent: #b8860b;
+    }
+
+    body.dark {
+        --bg: #1e1e1e;
+        --card-bg: #2a2a2a;
+        --text: #e6e6e6;
+        --border: #444;
+        --primary: #7fa88a;
+        --primary-dark: #6a8c75;
+        --accent: #d4a017;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 20px;
+        transition: background 0.3s, color 0.3s;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: auto;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 5px;
+        color: var(--primary-dark);
+    }
+
+    .subtitle {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #666;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 12px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1em;
+        font-weight: bold;
+        cursor: pointer;
+        margin-bottom: 20px;
+    }
+
+    .btn:hover {
+        background: var(--primary-dark);
+    }
+
+    select {
+        width: 100%;
+        padding: 12px;
+        font-size: 1em;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        margin-bottom: 20px;
+        background: var(--card-bg);
+        color: var(--text);
+    }
+
+    .day-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .day-title {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+
+    .day-focus {
+        font-size: 0.9em;
+        color: var(--accent);
+        margin-bottom: 10px;
+    }
+
+    .task-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .task-item:last-child {
+        border-bottom: none;
+    }
+
+    input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin-right: 12px;
+        accent-color: var(--primary);
+    }
+
+    input[type="checkbox"]:checked + label {
+        text-decoration: line-through;
+        color: #888;
+    }
+
+    #progressContainer {
+        width: 100%;
+        height: 20px;
+        background: #ccc;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+
+    #progressBar {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 6px;
+        transition: width 0.3s;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Corey's Tactical Calisthenics</h1>
+    <p class="subtitle">Zero-Equipment 4-Day Progress Tracker</p>
+<div class="day-card" style="margin-bottom: 20px;">
+    <div class="day-title">Weekly Weight Added</div>
+    <div class="day-focus">Track load progression</div>
+
+    <input 
+        type="number" 
+        id="weightInput" 
+        placeholder="Enter weight added this week (lbs)" 
+        style="width:100%; padding:12px; font-size:1em; border:1px solid var(--border); border-radius:6px; background:var(--card-bg); color:var(--text);"
+    >
+
+    <p style="margin-top:10px; font-size:0.9em; color:var(--accent);" id="weightDisplay">
+        Saved Weight: <strong id="weightValue">0</strong> lbs
+    </p>
+</div>
+
+
+    <button id="darkToggle" class="btn">Toggle Dark Mode</button>
+
+    <div id="progressContainer">
+        <div id="progressBar"></div>
+    </div>
+
+    <!-- Warm-Up -->
+    <div class="day-card">
+        <div class="day-title">Daily Warm-Up Protocol</div>
+        <div class="day-focus">5 Minutes • Run Before Every Workout</div>
+
+        <div class="task-item"><input type="checkbox" id="w1"><label for="w1">Arm Circles (45 sec)</label></div>
+        <div class="task-item"><input type="checkbox" id="w2"><label for="w2">Torso Twists (45 sec)</label></div>
+        <div class="task-item"><input type="checkbox" id="w3"><label for="w3">Bodyweight Good Mornings (45 sec)</label></div>
+        <div class="task-item"><input type="checkbox" id="w4"><label for="w4">Light Air Squats (45 sec)</label></div>
+        <div class="task-item"><input type="checkbox" id="w5"><label for="w5">Jumping Jacks (45 sec)</label></div>
+
+    </div>
+
+    <select id="daySelector">
+        <option value="">Select Training Day</option>
+        <option value="day1">Monday – Day 1</option>
+        <option value="day2">Tuesday – Day 2</option>
+        <option value="day3">Thursday – Day 3</option>
+        <option value="day4">Friday – Day 4</option>
+    </select>
+
+    <div id="dayContent"></div>
+<div class="day-card" style="margin-bottom: 20px;">
+    <div class="day-title">Weekly Set Counter</div>
+
+    <p style="font-size:1em; margin-bottom:10px;">
+        Sets Completed: <strong id="globalSetCount">0</strong>
+    </p>
+
+    <button class="setBtn" id="globalMinus">−</button>
+    <button class="setBtn" id="globalPlus">+</button>
+</div>
+
+    <button id="resetBtn" class="btn">Reset All Progress</button>
+</div>
+
+<script>
+/* -------------------------
+   WORKOUT DATA
+-------------------------- */
+const workouts = {
+    day1: {
+        title: "Monday: Day 1",
+        focus: "Full-Body Strength Circuit",
+        notes: "Perform this circuit 4 times total.",
+        tasks: [
+            ["d1t1", "Superman T-Extensions - 15 reps"],
+            ["d1t2", "Hand-Release Push-ups - 12 reps"],
+            ["d1t3", "Air Squats - 20 reps"],
+            ["d1t4", "Plank Hold - 45 seconds"]
+        ]
+    },
+    day2: {
+        title: "Tuesday: Day 2",
+        focus: "High-Intensity Cardio Burn",
+        notes: "Complete 3 sets each",
+        tasks: [
+            ["d2t1", "Jumping Jacks - 60 seconds"],
+            ["d2t2", "Burpees - 10 reps"],
+            ["d2t3", "Mountain Climbers - 30 seconds"],
+            ["d2t4", "Walking Lunges - 15 reps per leg"],
+            ["d2t5", "Bear Crawls - 10 paces forward, 10 paces back"],
+        ]
+    },
+    day3: {
+        title: "Thursday: Day 3",
+        focus: "Upper Body & Core Focus",
+        notes: "Complete 3–4 sets each.",
+        tasks: [
+            ["d3t1", "Standard Push-ups - 15 reps"],
+            ["d3t2", "Reverse Elbow Push-ups - 15 reps"],
+            ["d3t3", "Decline Push-ups - 10 reps"],
+            ["d3t4", "Bicycle Crunches - 20 reps"],
+            ["d3t5", "Prone Cobra Hold - 45 seconds"]
+        ]
+    },
+    day4: {
+        title: "Friday: Day 4",
+        focus: "Lower Body & Power Drill",
+        notes: "Perform 4 total sets.",
+        tasks: [
+            ["d4t1", "Jump Squats - 12 reps"],
+            ["d4t2", "Reverse Lunges - 12 reps per leg"],
+            ["d4t3", "Calf Raises - 25 reps"],
+            ["d4t4", "Wall Sit - 45 second hold"]
+        ]
+    }
+};
+
+/* -------------------------
+   RENDER DAY
+-------------------------- */
+function renderDay(key) {
+    const container = document.getElementById("dayContent");
+    container.innerHTML = "";
+
+    if (!key) return;
+
+    const d = workouts[key];
+
+    let html = `
+        <div class="day-card">
+            <div class="day-title">${d.title}</div>
+            <div class="day-focus">${d.focus}</div>
+            <p>${d.notes}</p>
+    `;
+
+    d.tasks.forEach(([id, label]) => {
+        const saved = localStorage.getItem(id) === "true";
+        html += `
+            <div class="task-item">
+                <input type="checkbox" id="${id}" ${saved ? "checked" : ""}>
+                <label for="${id}">${label}</label>
+            </div>
+        `;
+    });
+
+    html += `</div>`;
+    container.innerHTML = html;
+
+    document.querySelectorAll("#dayContent input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", () => {
+            localStorage.setItem(cb.id, cb.checked);
+            updateProgress();
+        });
+    });
+}
+
+/* -------------------------
+   PROGRESS BAR
+-------------------------- */
+function updateProgress() {
+    const ids = [
+        "w1","w2","w3","w4","w5",
+        "d1t1","d1t2","d1t3","d1t4",
+        "d2t1","d2t2","d2t3",
+        "d3t1","d3t2","d3t3","d3t4","d3t5",
+        "d4t1","d4t2","d4t3","d4t4"
+    ];
+
+    let done = ids.filter(id => localStorage.getItem(id) === "true").length;
+    let percent = Math.round((done / ids.length) * 100);
+
+    document.getElementById("progressBar").style.width = percent + "%";
+}
+
+/* -------------------------
+   DARK MODE
+-------------------------- */
+document.getElementById("darkToggle").onclick = () => {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+};
+
+if (localStorage.getItem("darkMode") === "true") {
+    document.body.classList.add("dark");
+}
+
+/* -------------------------
+   RESET
+-------------------------- */
+document.getElementById("resetBtn").onclick = () => {
+    if (!confirm("Clear all progress?")) return;
+
+    Object.values(workouts).forEach(day => {
+        day.tasks.forEach(([id]) => localStorage.removeItem(id));
+    });
+
+    ["w1","w2","w3","w4","w5"].forEach(id => localStorage.removeItem(id));
+
+    renderDay(document.getElementById("daySelector").value);
+    updateProgress();
+};
+
+/* -------------------------
+   INIT
+-------------------------- */
+document.getElementById("daySelector").onchange = (e) => {
+    renderDay(e.target.value);
+};
+
+document.querySelectorAll("#warmupCard input[type='checkbox']").forEach(cb => {
+    if (localStorage.getItem(cb.id) === "true") cb.checked = true;
+
+    cb.addEventListener("change", () => {
+        localStorage.setItem(cb.id, cb.checked);
+        updateProgress();
+    });
+});
+
+updateProgress();
+document.addEventListener("DOMContentLoaded", () => {
+
+    const globalSetCountDisplay = document.getElementById("globalSetCount");
+    const globalMinus = document.getElementById("globalMinus");
+    const globalPlus = document.getElementById("globalPlus");
+
+    let globalSetCount = parseInt(localStorage.getItem("globalSetCount")) || 0;
+    globalSetCountDisplay.textContent = globalSetCount;
+
+    globalPlus.addEventListener("click", () => {
+        globalSetCount++;
+        globalSetCountDisplay.textContent = globalSetCount;
+        localStorage.setItem("globalSetCount", globalSetCount);
+    });
+
+    globalMinus.addEventListener("click", () => {
+        if (globalSetCount > 0) {
+            globalSetCount--;
+            globalSetCountDisplay.textContent = globalSetCount;
+            localStorage.setItem("globalSetCount", globalSetCount);
+        }
+    });
+
+});
+
+</script>
+
+</body>
+</html>
